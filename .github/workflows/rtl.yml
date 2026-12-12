@@ -1,0 +1,15 @@
+name: DMA RTL regression
+on: [push, pull_request]
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y verilator g++ make
+      - run: verilator --cc --exe --build -Wall --top-module dma rtl/dma.sv tests/dma_test.cpp
+      - run: ./obj_dir/Vdma
+      - uses: actions/upload-artifact@v4
+        with:
+          name: functional-coverage
+          path: coverage.json
+          if-no-files-found: error
